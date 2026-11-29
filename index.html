@@ -1,1 +1,206 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITI Exam Master</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17243a}
+header{background:#102b55;color:white;padding:20px 16px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:bold;color:#fff}
+select,button{padding:11px;border-radius:9px;border:1px solid #d5deea;font-size:15px}
+nav select{background:#fff}
+.hero{background:linear-gradient(135deg,#123d78,#2387e8);color:white;padding:35px 20px;border-radius:0 0 25px 25px}
+.hero h1{font-size:29px;margin:0 0 12px}
+.hero p{line-height:1.6}
+.primary{background:#ffb72b;color:#17243a;border:0;font-weight:bold;padding:13px 20px}
+main{max-width:950px;margin:auto;padding:18px}
+h2{font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:17px;border-radius:13px;box-shadow:0 3px 12px #17243a12}
+.trade{cursor:pointer;border:2px solid transparent}
+.trade.active{border-color:#2387e8;background:#eaf3ff}
+.card h3{margin:5px 0 8px}
+.muted{color:#68778d;font-size:13px}
+.action{background:#176bd0;color:white;border:0;width:100%;font-weight:bold;margin-top:10px}
+section{margin:25px 0}
+#quiz{display:none}
+#home{display:block}
+.option{display:block;background:#f1f5fa;padding:13px;margin:9px 0;border-radius:9px;cursor:pointer}
+.option input{margin-right:8px}
+#feedback{margin-top:12px;font-weight:bold}
+#result{display:none}
+footer{text-align:center;padding:25px;color:#68778d;font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}.hero{padding:55px max(calc((100% - 900px)/2),25px)}}
+</style>
+</head>
+<body>
+
+<header>
+<nav>
+<div class="logo">🎓 ITI EXAM MASTER</div>
+<select id="language" onchange="changeLanguage()">
+<option value="en">English</option>
+<option value="bn">বাংলা</option>
+<option value="hi">हिंदी</option>
+</select>
+</nav>
+</header>
+
+<div class="hero">
+<h1 id="welcome">Welcome to ITI Exam Master</h1>
+<p id="tagline">Learn, Practice and Prepare for your ITI Examination.</p>
+<button class="primary" onclick="showQuiz()" id="startBtn">Start Mock Test →</button>
+</div>
+
+<main>
+<div id="home">
+<section>
+<h2 id="tradeTitle">Select Your ITI Trade</h2>
+<div class="grid" id="trades"></div>
+</section>
+
+<section>
+<h2 id="featureTitle">Learning Zone</h2>
+<div class="grid">
+<div class="card"><h3>📝 Mock Test</h3><p class="muted">Test your knowledge.</p></div>
+<div class="card"><h3>📚 Practice MCQ</h3><p class="muted">Practice questions.</p></div>
+<div class="card"><h3>📊 My Results</h3><p class="muted">Check your scores.</p></div>
+</div>
+</section>
+</div>
+
+<div id="quiz">
+<section class="card">
+<h2 id="quizTitle">Mock Test</h2>
+<p id="tradeName"></p>
+<p><b id="timer">Time: 05:00</b></p>
+<div id="questionArea"></div>
+<button class="action" onclick="nextQuestion()" id="nextBtn">Next Question</button>
+<button class="action" onclick="submitTest()" id="submitBtn" style="display:none">Submit Test</button>
+</section>
+</div>
+
+<div id="result" class="card">
+<h2 id="resultTitle">Your Result</h2>
+<h1 id="score"></h1>
+<p id="resultMessage"></p>
+<button class="action" onclick="goHome()" id="homeBtn">Back to Home</button>
+</div>
+</main>
+
+<footer>© 2026 ITI Exam Master | Learn • Practice • Succeed</footer>
+
+<script>
+const trades=[
+"Fitter","Electrician","Welder","COPA","Turner",
+"Machinist","Mechanic Diesel","Electronics Mechanic",
+"Refrigeration & AC Technician","Plumber","Draughtsman Civil",
+"Mechanic Motor Vehicle","Surveyor","Other Trades"
+];
+
+let selectedTrade="Fitter";
+let current=0,answers=[],seconds=300,timerInterval;
+
+const questions=[
+{q:"Which tool is commonly used to measure outside diameter?",o:["Micrometer","Hammer","Chisel","File"],a:0},
+{q:"What is the SI unit of force?",o:["Watt","Newton","Joule","Pascal"],a:1},
+{q:"Which instrument is used to measure temperature?",o:["Barometer","Thermometer","Ammeter","Voltmeter"],a:1},
+{q:"Which metal is commonly used for electrical wiring?",o:["Copper","Lead","Tin","Zinc"],a:0},
+{q:"Which safety equipment protects the eyes?",o:["Apron","Safety goggles","Safety shoes","Gloves"],a:1}
+];
+
+const words={
+en:{welcome:"Welcome to ITI Exam Master",tagline:"Learn, Practice and Prepare for your ITI Examination.",start:"Start Mock Test →",trade:"Select Your ITI Trade",feature:"Learning Zone",quiz:"Mock Test",next:"Next Question",submit:"Submit Test",result:"Your Result",home:"Back to Home",time:"Time",score:"Your Score",done:"Test completed successfully!"},
+bn:{welcome:"ITI Exam Master-এ স্বাগতম",tagline:"শিখুন, অনুশীলন করুন এবং ITI পরীক্ষার প্রস্তুতি নিন।",start:"মক টেস্ট শুরু করুন →",trade:"আপনার ITI ট্রেড নির্বাচন করুন",feature:"লার্নিং জোন",quiz:"মক টেস্ট",next:"পরের প্রশ্ন",submit:"পরীক্ষা জমা দিন",result:"আপনার ফলাফল",home:"হোমে ফিরে যান",time:"সময়",score:"আপনার নম্বর",done:"পরীক্ষা সম্পন্ন হয়েছে!"},
+hi:{welcome:"ITI Exam Master में आपका स्वागत है",tagline:"सीखें, अभ्यास करें और ITI परीक्षा की तैयारी करें।",start:"मॉक टेस्ट शुरू करें →",trade:"अपना ITI ट्रेड चुनें",feature:"लर्निंग ज़ोन",quiz:"मॉक टेस्ट",next:"अगला प्रश्न",submit:"टेस्ट जमा करें",result:"आपका परिणाम",home:"होम पर वापस जाएं",time:"समय",score:"आपका स्कोर",done:"टेस्ट सफलतापूर्वक पूरा हुआ!"}
+};
+
+function changeLanguage(){
+let w=words[document.getElementById("language").value];
+welcome.textContent=w.welcome;
+tagline.textContent=w.tagline;
+startBtn.textContent=w.start;
+tradeTitle.textContent=w.trade;
+featureTitle.textContent=w.feature;
+quizTitle.textContent=w.quiz;
+nextBtn.textContent=w.next;
+submitBtn.textContent=w.submit;
+resultTitle.textContent=w.result;
+homeBtn.textContent=w.home;
+}
+
+function drawTrades(){
+trades.forEach(t=>{
+let d=document.createElement("div");
+d.className="card trade"+(t===selectedTrade?" active":"");
+d.innerHTML="<h3>🔧 "+t+"</h3><p class='muted'>Select Trade</p>";
+d.onclick=()=>{
+selectedTrade=t;
+document.querySelectorAll(".trade").forEach(x=>x.classList.remove("active"));
+d.classList.add("active");
+};
+document.getElementById("trades").appendChild(d);
+});
+}
+
+function showQuiz(){
+document.getElementById("home").style.display="none";
+document.getElementById("result").style.display="none";
+document.getElementById("quiz").style.display="block";
+document.getElementById("tradeName").textContent="Trade: "+selectedTrade+" | Demo Questions";
+current=0;answers=[];seconds=300;
+submitBtn.style.display="none";
+nextBtn.style.display="block";
+showQuestion();
+clearInterval(timerInterval);
+timerInterval=setInterval(()=>{
+seconds--;
+timer.textContent="Time: "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+if(seconds<=0)submitTest();
+},1000);
+}
+
+function showQuestion(){
+let q=questions[current];
+let html="<h3>Question "+(current+1)+" of "+questions.length+"</h3><p>"+q.q+"</p>";
+q.o.forEach((option,i)=>{
+html+="<label class='option'><input type='radio' name='answer' value='"+i+"' "+(answers[current]===i?"checked":"")+"> "+option+"</label>";
+});
+questionArea.innerHTML=html;
+nextBtn.style.display=current===questions.length-1?"none":"block";
+submitBtn.style.display=current===questions.length-1?"block":"none";
+}
+
+function nextQuestion(){
+let a=document.querySelector('input[name="answer"]:checked');
+if(a)answers[current]=Number(a.value);
+if(current<questions.length-1){current++;showQuestion();}
+}
+
+function submitTest(){
+if(document.getElementById("quiz").style.display==="none")return;
+let a=document.querySelector('input[name="answer"]:checked');
+if(a)answers[current]=Number(a.value);
+clearInterval(timerInterval);
+let score=questions.filter((q,i)=>answers[i]===q.a).length;
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+document.getElementById("score").textContent=score+" / "+questions.length;
+document.getElementById("resultMessage").textContent=words[language.value].done;
+}
+
+function goHome(){
+document.getElementById("result").style.display="none";
+document.getElementById("home").style.display="block";
+}
+
+drawTrades();
+let language=document.getElementById("language");
+</script>
+</body>
+</html>
+
